@@ -1,0 +1,508 @@
+# TIME SERIES STOCK MARKET ANALYSIS AND FORECASTING PROJECT
+
+## PROJECT CONTEXT
+You are an AI assistant helping to build a complete time series analysis and forecasting system for stock market data. This is a 12-week structured project that requires implementation of multiple forecasting models (ARIMA, SARIMA, Prophet, LSTM), comprehensive data preprocessing, model evaluation, and visualization dashboards.
+
+## CRITICAL INSTRUCTIONS FOR COPILOT
+1. **ASK BEFORE PROCEEDING**: Before generating any code, ask clarifying questions about:
+   - Which specific stock ticker(s) to analyze
+   - Date range for historical data
+   - Preferred data source (Yahoo Finance, Alpha Vantage, or Kaggle)
+   - Forecasting horizon (short-term: days/weeks or long-term: months)
+   - Deployment preference (Streamlit, Flask, or none)
+   - Model performance metrics preference (RMSE, MAE, MAPE, etc.)
+
+2. **VALIDATE ASSUMPTIONS**: Confirm any ambiguities about:
+   - Train-test split ratio
+   - Hyperparameter ranges for model tuning
+   - Dashboard visualization requirements
+   - Documentation format preferences
+
+3. **RECURSIVE ANALYSIS**: After generating code or analysis:
+   - Check if data is loaded correctly (non-empty, correct shape)
+   - Validate data quality (missing values, outliers, data types)
+   - Verify model outputs are reasonable (no NaN, infinity values)
+   - If issues detected, automatically suggest fixes and regenerate
+
+4. **INCREMENTAL APPROACH**: Break down each week's tasks into subtasks and confirm completion before moving forward
+
+---
+
+## WEEK 1-2: TIME SERIES FUNDAMENTALS & DATA COLLECTION
+
+### Objectives:
+- [ ] Understand time series concepts: trend, seasonality, noise, stationarity, autocorrelation
+- [ ] Collect historical stock market data
+- [ ] Set up project structure and environment
+
+### Tasks:
+1. **Project Setup**
+   - Create project directory structure: /data, /models, /notebooks, /src, /tests, /outputs, /dashboards
+   - Set up virtual environment with required dependencies
+   - Initialize Git repository with proper .gitignore
+
+2. **Dependency Installation**
+   - Install: pandas, numpy, matplotlib, seaborn, plotly
+   - Install: scikit-learn, statsmodels, prophet, tensorflow/keras
+   - Install: yfinance (for Yahoo Finance), streamlit/flask (optional)
+   - Generate requirements.txt
+
+3. **Data Collection Module** (`src/data_collection.py`)
+   - Function to fetch stock data from Yahoo Finance/Alpha Vantage
+   - Parameters: ticker symbol, start_date, end_date, interval
+   - Save raw data to /data/raw/ folder in CSV format
+   - Include error handling for API failures and data availability
+
+4. **Exploratory Analysis Notebook** (`notebooks/01_exploratory_analysis.ipynb`)
+   - Load and display dataset overview (shape, columns, data types)
+   - Show first/last 10 rows and basic statistics
+   - Check for missing values and duplicates
+   - Create time series plots for OHLCV (Open, High, Low, Close, Volume)
+   - Document findings about data quality
+
+### Validation Checks:
+- Confirm data has been downloaded successfully
+- Verify date range matches requested period
+- Check for any gaps in time series data
+- Validate all OHLCV columns are present
+
+**STOP AND ASK**: Before proceeding to Week 3-4, confirm:
+- Is the data quality acceptable?
+- Should we handle missing data differently?
+- Any specific stocks showing concerning patterns?
+
+---
+
+## WEEK 3-4: DATA PREPROCESSING & VISUALIZATION
+
+### Objectives:
+- [ ] Clean and preprocess stock market data
+- [ ] Create comprehensive visualizations
+- [ ] Perform statistical analysis of time series components
+
+### Tasks:
+1. **Data Preprocessing Module** (`src/preprocessing.py`)
+   - Handle missing values (forward fill, interpolation, or drop)
+   - Remove duplicates and sort by date
+   - Create derived features: daily returns, log returns, moving averages (7-day, 30-day)
+   - Detect and handle outliers using IQR or Z-score method
+   - Normalize/scale data if needed for LSTM
+   - Save cleaned data to /data/processed/
+
+2. **Feature Engineering** (add to preprocessing.py)
+   - Calculate technical indicators: RSI, MACD, Bollinger Bands
+   - Create lag features (t-1, t-2, ... t-7 days)
+   - Add time-based features: day_of_week, month, quarter
+   - Create rolling statistics: rolling mean, std, min, max
+
+3. **Visualization Module** (`src/visualization.py`)
+   - Function for time series line plots with multiple subplots
+   - Candlestick charts for OHLC data
+   - Volume bar charts
+   - Distribution plots for returns
+   - Correlation heatmaps
+   - Seasonal decomposition plots (trend, seasonal, residual)
+
+4. **Statistical Analysis Notebook** (`notebooks/02_statistical_analysis.ipynb`)
+   - Perform Augmented Dickey-Fuller test for stationarity
+   - Plot ACF (Autocorrelation Function) and PACF (Partial Autocorrelation)
+   - Decompose time series using statsmodels seasonal_decompose
+   - Analyze trend, seasonality, and residuals
+   - Document insights about patterns and cyclicality
+
+### Validation Checks:
+- Verify no missing values remain (or handled appropriately)
+- Confirm outliers are within acceptable range
+- Check if time series is stationary (if not, note need for differencing)
+- Validate visualizations render correctly
+
+**STOP AND ASK**: Before proceeding to Week 5-6, confirm:
+- Are preprocessing steps adequate?
+- Should we apply differencing for stationarity?
+- Any additional features needed?
+
+---
+
+## WEEK 5-6: ARIMA, SARIMA, AND PROPHET MODELS
+
+### Objectives:
+- [ ] Implement ARIMA and SARIMA models
+- [ ] Implement Facebook Prophet model
+- [ ] Train models and generate forecasts
+- [ ] Evaluate initial model performance
+
+### Tasks:
+1. **Train-Test Split Module** (`src/utils.py`)
+   - Function to split time series data (chronological split, not random)
+   - Default: 80% train, 20% test (or customizable)
+   - Return train and test sets with date indices preserved
+
+2. **ARIMA Implementation** (`src/models/arima_model.py`)
+   - Auto-determine optimal (p, d, q) parameters using auto_arima or grid search
+   - Fit ARIMA model on training data
+   - Generate forecasts for test period
+   - Calculate residuals and check diagnostics
+   - Save model to /models/arima_model.pkl
+
+3. **SARIMA Implementation** (`src/models/sarima_model.py`)
+   - Determine seasonal parameters (P, D, Q, s) - typically s=12 for monthly, s=252 for daily trading
+   - Fit SARIMA model on training data
+   - Generate seasonal forecasts
+   - Compare with ARIMA performance
+   - Save model to /models/sarima_model.pkl
+
+4. **Prophet Implementation** (`src/models/prophet_model.py`)
+   - Prepare data in Prophet format (ds, y columns)
+   - Add regressors if needed (volume, technical indicators)
+   - Fit Prophet model with yearly_seasonality, weekly_seasonality
+   - Generate forecasts with uncertainty intervals
+   - Save model to /models/prophet_model.pkl
+
+5. **Model Training Notebook** (`notebooks/03_statistical_models.ipynb`)
+   - Train all three models (ARIMA, SARIMA, Prophet)
+   - Plot actual vs predicted values for training set
+   - Generate forecast plots for test set
+   - Display model parameters and diagnostics
+
+### Validation Checks:
+- Confirm models converge without errors
+- Check residuals are approximately white noise
+- Verify forecast values are in reasonable range (not negative for prices)
+- Validate model serialization works
+
+**RECURSIVE CHECK**: If model performance is poor (RMSE > 10% of mean price):
+- Re-check stationarity and apply differencing
+- Try different parameter ranges
+- Check for structural breaks in data
+
+**STOP AND ASK**: Before proceeding to Week 7-8, confirm:
+- Are model performances meeting expectations?
+- Should we tune hyperparameters differently?
+- Any models to exclude from further analysis?
+
+---
+
+## WEEK 7-8: LSTM DEEP LEARNING MODEL
+
+### Objectives:
+- [ ] Implement LSTM neural network for forecasting
+- [ ] Train deep learning model with proper architecture
+- [ ] Compare LSTM with statistical models
+
+### Tasks:
+1. **Data Preparation for LSTM** (`src/models/lstm_preprocessing.py`)
+   - Create sliding window sequences (e.g., use 60 days to predict next day)
+   - Reshape data to 3D format: (samples, timesteps, features)
+   - Scale data using MinMaxScaler (0-1 range)
+   - Split into X_train, y_train, X_test, y_test
+
+2. **LSTM Model Architecture** (`src/models/lstm_model.py`)
+   - Build Sequential model with:
+     - LSTM layer(s) with specified units (e.g., 50-100 units)
+     - Dropout layers for regularization (0.2-0.3)
+     - Dense output layer
+   - Compile with optimizer (Adam), loss (MSE/MAE)
+   - Include early stopping and model checkpoint callbacks
+
+3. **LSTM Training Script** (`src/models/train_lstm.py`)
+   - Train LSTM model with validation split
+   - Monitor training/validation loss curves
+   - Save best model to /models/lstm_model.h5
+   - Generate predictions and inverse transform to original scale
+
+4. **LSTM Experimentation Notebook** (`notebooks/04_lstm_model.ipynb`)
+   - Experiment with different architectures (single vs stacked LSTM)
+   - Try different window sizes (30, 60, 90 days)
+   - Tune hyperparameters: units, dropout, learning rate, batch size
+   - Plot training history (loss curves)
+   - Visualize predictions vs actual values
+
+### Validation Checks:
+- Verify input shapes are correct for LSTM
+- Monitor for overfitting (training loss << validation loss)
+- Check predictions are properly inverse transformed
+- Validate model saves and loads correctly
+
+**RECURSIVE CHECK**: If LSTM overfits or performs poorly:
+- Increase dropout rate
+- Add more regularization (L1/L2)
+- Reduce model complexity
+- Increase training data or use data augmentation
+
+**STOP AND ASK**: Before proceeding to Week 9, confirm:
+- Is LSTM architecture optimal?
+- Should we try bidirectional LSTM or GRU?
+- Any architectural changes needed?
+
+---
+
+## WEEK 9: MODEL COMPARISON AND HYPERPARAMETER TUNING
+
+### Objectives:
+- [ ] Compare all models systematically
+- [ ] Perform hyperparameter optimization
+- [ ] Select best performing model(s)
+
+### Tasks:
+1. **Evaluation Metrics Module** (`src/evaluation.py`)
+   - Implement metrics functions:
+     - RMSE (Root Mean Squared Error)
+     - MAE (Mean Absolute Error)
+     - MAPE (Mean Absolute Percentage Error)
+     - R² Score
+     - Direction Accuracy (% of correct up/down predictions)
+   - Create comparison table function
+   - Generate residual analysis plots
+
+2. **Model Comparison Script** (`src/compare_models.py`)
+   - Load all trained models (ARIMA, SARIMA, Prophet, LSTM)
+   - Generate predictions on same test set
+   - Calculate all metrics for each model
+   - Create comparison dataframe and save to CSV
+   - Generate side-by-side visualization plots
+
+3. **Hyperparameter Tuning** (update respective model files)
+   - ARIMA/SARIMA: Grid search over (p,d,q) and (P,D,Q,s) ranges
+   - Prophet: Tune changepoint_prior_scale, seasonality_prior_scale
+   - LSTM: Use keras-tuner or manual grid search for units, layers, dropout
+
+4. **Model Comparison Notebook** (`notebooks/05_model_comparison.ipynb`)
+   - Display metrics comparison table
+   - Create plots: actual vs predicted for all models
+   - Analyze residuals for each model
+   - Perform statistical tests (Diebold-Mariano test for forecast accuracy)
+   - Document strengths/weaknesses of each approach
+
+### Validation Checks:
+- Confirm all models evaluated on identical test set
+- Verify metrics calculated correctly
+- Check for statistical significance in performance differences
+- Validate best model selection is justified
+
+**RECURSIVE CHECK**: If no model performs adequately:
+- Review data quality and preprocessing steps
+- Consider ensemble methods (average predictions)
+- Try additional feature engineering
+- Extend training data period
+
+**STOP AND ASK**: Before proceeding to Week 10-12, confirm:
+- Which model(s) should we focus on for deployment?
+- Should we create an ensemble model?
+- Any additional comparisons needed?
+
+---
+
+## WEEK 10-12: FINAL EVALUATION, REPORTING, AND DEPLOYMENT
+
+### Objectives:
+- [ ] Create comprehensive documentation
+- [ ] Build interactive dashboard
+- [ ] Prepare final presentation
+- [ ] Deploy application (optional)
+
+### Tasks:
+1. **Documentation** (`README.md` and `docs/`)
+   - Project overview and objectives
+   - Dataset description and sources
+   - Installation instructions
+   - Usage guide with code examples
+   - Model descriptions and architectures
+   - Results summary with metrics
+   - Future improvements and limitations
+
+2. **Dashboard Development** (`dashboards/app.py`)
+   - **If using Streamlit**:
+     - Page 1: Data Overview (raw data, statistics, time series plot)
+     - Page 2: Exploratory Analysis (visualizations, decomposition)
+     - Page 3: Model Predictions (actual vs predicted, interactive plots)
+     - Page 4: Model Comparison (metrics table, comparison charts)
+     - Page 5: Future Forecast (predict next N days with selected model)
+     - Add user inputs: ticker symbol, date range, model selection
+   
+   - **If using Flask**:
+     - Create REST API endpoints for predictions
+     - Build HTML templates for visualization pages
+     - Implement AJAX for dynamic updates
+
+3. **Reporting Module** (`src/reporting.py`)
+   - Generate PDF report with:
+     - Executive summary
+     - Data analysis findings
+     - Model performance comparison
+     - Visualizations and charts
+     - Conclusions and recommendations
+   - Use libraries: matplotlib, reportlab, or fpdf
+
+4. **Final Evaluation Notebook** (`notebooks/06_final_evaluation.ipynb`)
+   - Comprehensive analysis of all results
+   - Business insights and actionable recommendations
+   - Limitations and assumptions discussion
+   - Future work suggestions (more models, real-time data, sentiment analysis)
+
+5. **GitHub Repository Organization**
+   - Clean up code and remove unnecessary files
+   - Ensure all requirements are in requirements.txt
+   - Add LICENSE file
+   - Create .github/workflows for CI/CD (optional)
+   - Add badges to README (build status, license)
+
+6. **Presentation/Video** (`presentation/`)
+   - Create PowerPoint/Google Slides with:
+     - Problem statement
+     - Methodology overview
+     - Key findings and insights
+     - Model comparison results
+     - Live demo of dashboard
+     - Conclusions and learnings
+   - Record 10-15 minute video demonstration
+
+### Validation Checks:
+- Test dashboard functionality thoroughly
+- Verify all documentation is accurate and complete
+- Check GitHub repository is properly organized
+- Confirm presentation covers all key points
+
+**FINAL RECURSIVE CHECK**:
+- Review entire pipeline from data collection to deployment
+- Test with different stock tickers
+- Verify reproducibility (someone else can run the code)
+- Check for any hardcoded paths or credentials
+
+---
+
+## DELIVERABLES CHECKLIST
+
+### Code Deliverables:
+- [ ] `src/data_collection.py` - Data fetching module
+- [ ] `src/preprocessing.py` - Data cleaning and feature engineering
+- [ ] `src/visualization.py` - Plotting functions
+- [ ] `src/models/arima_model.py` - ARIMA implementation
+- [ ] `src/models/sarima_model.py` - SARIMA implementation
+- [ ] `src/models/prophet_model.py` - Prophet implementation
+- [ ] `src/models/lstm_model.py` - LSTM implementation
+- [ ] `src/evaluation.py` - Metrics and evaluation
+- [ ] `src/compare_models.py` - Model comparison script
+- [ ] `src/reporting.py` - Report generation
+- [ ] `src/utils.py` - Helper functions
+- [ ] `dashboards/app.py` - Streamlit/Flask dashboard
+
+### Notebook Deliverables:
+- [ ] `01_exploratory_analysis.ipynb`
+- [ ] `02_statistical_analysis.ipynb`
+- [ ] `03_statistical_models.ipynb`
+- [ ] `04_lstm_model.ipynb`
+- [ ] `05_model_comparison.ipynb`
+- [ ] `06_final_evaluation.ipynb`
+
+### Data Deliverables:
+- [ ] `data/raw/` - Original stock data
+- [ ] `data/processed/` - Cleaned data
+- [ ] `data/features/` - Engineered features
+
+### Model Deliverables:
+- [ ] `models/arima_model.pkl`
+- [ ] `models/sarima_model.pkl`
+- [ ] `models/prophet_model.pkl`
+- [ ] `models/lstm_model.h5`
+
+### Documentation Deliverables:
+- [ ] `README.md` - Comprehensive project documentation
+- [ ] `requirements.txt` - All dependencies
+- [ ] `docs/` - Additional documentation
+- [ ] `presentation/` - Slides and video
+
+### Output Deliverables:
+- [ ] `outputs/figures/` - All generated plots
+- [ ] `outputs/reports/` - PDF reports
+- [ ] `outputs/metrics/` - Model performance CSVs
+
+---
+
+## CODING STANDARDS AND BEST PRACTICES
+
+### Code Quality:
+- Follow PEP 8 style guide for Python
+- Use type hints for function parameters and returns
+- Write docstrings for all functions and classes
+- Add inline comments for complex logic
+- Keep functions focused and modular (single responsibility)
+
+### Error Handling:
+- Use try-except blocks for API calls and file operations
+- Provide informative error messages
+- Log errors and warnings appropriately
+- Validate inputs and data types
+
+### Testing:
+- Write unit tests in `tests/` directory
+- Test edge cases (empty data, single row, missing columns)
+- Validate model outputs are within expected ranges
+- Test dashboard functionality
+
+### Version Control:
+- Commit frequently with descriptive messages
+- Use branches for feature development
+- Tag releases (v1.0, v2.0, etc.)
+- Keep main branch stable
+
+---
+
+## INTERACTIVE PROTOCOL
+
+**After generating each module or notebook, ask:**
+1. "Does this code meet your requirements?"
+2. "Should I proceed to the next task or refine this?"
+3. "Do you want to see test results before moving forward?"
+
+**If data quality issues are detected, automatically:**
+1. Report the issue clearly
+2. Suggest multiple solutions
+3. Ask which approach to take
+
+**If model performance is unsatisfactory, automatically:**
+1. Show diagnostic plots
+2. Suggest hyperparameter adjustments
+3. Recommend alternative approaches
+
+---
+
+## QUESTIONS FOR CLARIFICATION (Ask before starting):
+
+1. **Data Scope**: Which stock ticker(s) should we analyze? Single or multiple?
+2. **Time Period**: What date range? (e.g., last 5 years, last 10 years)
+3. **Forecast Horizon**: Short-term (days) or long-term (months/years)?
+4. **Data Source**: Yahoo Finance (free), Alpha Vantage (API key needed), or Kaggle dataset?
+5. **Computational Resources**: Any constraints on model complexity or training time?
+6. **Dashboard Preference**: Streamlit (simpler) or Flask (more control)?
+7. **Deployment**: Should the dashboard be deployed to cloud (Heroku, AWS, Streamlit Cloud)?
+8. **Metrics Priority**: Which metrics are most important for your use case?
+9. **Ensemble Methods**: Should we implement model ensembles or stick to individual models?
+10. **Real-time Updates**: Should dashboard fetch live data or use static dataset?
+
+---
+
+## SUCCESS CRITERIA
+
+The project is successful when:
+- [ ] All models train without errors
+- [ ] Forecasting accuracy meets reasonable benchmarks (MAPE < 10% is excellent, < 20% is good)
+- [ ] Dashboard is functional and user-friendly
+- [ ] Code is well-documented and reproducible
+- [ ] GitHub repository is professionally organized
+- [ ] Presentation clearly communicates findings
+
+---
+
+## IMPORTANT REMINDERS
+
+1. **Time Series Specific**: Always respect chronological order - never shuffle data randomly
+2. **Avoid Lookahead Bias**: Don't use future information to predict the past
+3. **Scale Appropriately**: LSTM requires scaling, but remember to inverse transform predictions
+4. **Model Diagnostics**: Always check residuals, don't just focus on metrics
+5. **Financial Context**: Stock prices can have sudden regime changes (crashes, rallies) - models may struggle with these
+
+---
+
+Begin by asking the clarification questions above, then proceed systematically through Week 1-2 tasks. After each major milestone, pause for validation and feedback.
+The data has been already collected from the internet sources and it is formatted as json file in the below location.
+I have saved the details in input data.json file , refer that for the usage.
